@@ -1,0 +1,41 @@
+I plan to use this Github project (my first!) to argue for certain refinements to the NEVA algorithm. It is progress that this year's iteration allows for default at times other than some final maturity date T, but to my mind a properly coherent model requires a little more work.
+
+*** Dispensing with time
+
+Let m(t, τ) = e^{-τ} be the density function for time to maturity \tau of debt held at time t.
+It has mass \int_{0}^{\infty}m(t, τ) dτ = 1 and mean time to maturity \int_{0}^{\infty}τ m(t, τ) dτ = 1 (matching NEVA's current assumption). Moreover it solves the steady state equation D_{t}m = m + D_{τ}m = 0.
+
+The m term in that equation represents a continuous replenishing of the bond portfolio so as to keep it constant. Without such a term, it will in general be false the assumption implicitly made in NEVA that the barrier of failure for each bank is independent of time. By including it, we find a plausible model that benefits from simplifications afforded by that property. For one, we can also eliminate time dependence from the valuation equation
+
+D_{t}v = ½ σ^{2} D_{y}v - ½ σ^{2} D_{yy}v + v - 1 = 0.
+
+The v term plays the same role in this steady state equation as the m term did in the previous one, that is, one of a continual replenishing of the bond portfolio. We also see a constant "loss" term to represent maturing debt, whose value will be realised as cash. If our portfolio were replenished with debt bought at face value then we should require exactly that amount of cash to do so. In practice risky debt should come at a discount, so there is profit to be made in lending to a risky counterparty as long as it does not in fact default. But to take account of such profits and profit motives is beyond the current scope of the model.
+
+The steady state valuation equation in one dimension happens to have an exact solution
+v = 1 - \exp{-½(-1 + √(1+8/\sigma^{2}))y}. Unfortunately we will be able to make only limited use of that if we are to address another faulty assumption implicit in NEVA, again relating to a bank's barrier of failure. It is that such a barrier is independent not only of time but also of any asset value other than the one corresponding to the bank's own portfolio.
+I propose to abandon this assumption entirely, and instead to base our treatment on a valuation PDE constructed in multiple spatial dimensions, each corresponding to the portfolio of a different bank. (If you were wondering where asset value correlations had got to, we shall see them here.) But solving it is likely to be a much more demanding task computationally.
+
+*** Black-Scholes-Merton in multiple spatial dimensions
+
+It is straightforward to generalise the Black-Scholes-Merton equation to an underlying space of n correlated assets. Each of these will correspond to a bank's external holdings, that is, to its portfolio of assets in the real economy.
+
+Assume each asset a_{i} to evolve according to the geometric Brownian motion da_{i} = a_{i}\mu_{i} dt + a_{i} dW_{i} with dW_{i}dW_{j} = S_{ij} dt.
+Consider some option with value u (the unknown). A hedged portfolio will be given by \Pi = u + \sum_{i} h_{i}a_{i} (h to be determined).
+
+Now du = D_{t}u dt + \sum_{i} D_{ai}u da_{i} + ½ \sum_{ij} D_{aiaj}u da_{i}da_{j}
+= (D_{t}u + ½ \sum_{ij} S_{ij}a_{i}a_{j} D_{aiaj}u) dt + \sum_{i} D_{ai}u da_{i}.
+
+Make h_{i} = -D_{ai}u so that
+d\Pi = du + \sum_{i} h_{i} da_{i} = (D_{t}u + ½ \sum_{ij} S_{ij}a_{i}a_{j} D_{aiaj}u) dt.
+
+Uncertainty has been hedged away in this last expression, so assuming that significant arbitrage is impossible (also assuming zero interest rate and coupon payments), we come to the multi-dimensional Black-Scholes-Merton PDE
+
+D_{t}u = -½ \sum_{ij} S_{ij}a_{i}a_{j} D_{aiaj}u.
+
+With a_{i} = A_{i}e^{yi} we have D_{yi}u = a_{i} D_{ai}u and D_{yiyj}u = a_{i}a_{j} D_{aiaj}u + a_{i} D_{ai}u \delta_{i,j}
+so we may alternatively write
+D_{t}u = ½ \sum_{i} S_{ii} D_{yi}u - ½ \sum_{ij} S_{ij} D_{yiyj}u.
+
+Consider now the valuation of the whole bond portfolio (continuously replenished as described in the previous section). The steady state equation is
+
+½ \sum_{i} S_{ii} D_{yi}v - ½ \sum_{ij} S_{ij} D_{yiyj}v + v - 1 = 0.
