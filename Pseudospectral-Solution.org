@@ -6,7 +6,7 @@ To do: describe the lattice.
 
 An example. Suppose v to be defined on a four-dimensional grid, indexed by i, j, k and l. Differentiating with respect to the second dimension,
 
-(D_{x2}v)_{ijkl} = \sum_{m} A_{j}^{m} v_{imkl} = A_{j}^{0} v_{i0kl} + \sum_{m≥1} A_{j}^{m} v_{imkl}
+(D_{x2}v)_{ijkl} = \sum_{m} A_{jm} v_{imkl} = A_{j0} v_{i0kl} + \sum_{m≥1} A_{jm} v_{imkl}
 for appropriate A.
 
 NumPy's [[https://docs.scipy.org/doc/numpy/reference/generated/numpy.einsum.html][einsum]] allows us to write
@@ -21,9 +21,9 @@ for b in B:
 
 Differentiating again with respect to the the second dimension we get something that looks similar. But if it is with respect to the third dimension then
 
-(D_{x2x3}v)_{ijkl} = \sum_{mn} C_{jk}^{mn} v_{imnl} = C_{jk}^{00} v_{i00l} + \sum_{m≥1} C_{jk}^{m0} v_{im0l} + \sum_{n≥1} C_{jk}^{0n} v_{i0nl} + \sum_{m≥1,n≥1} C_{jk}^{mn} v_{imnl}
+(D_{x2x3}v)_{ijkl} = \sum_{mn} C_{jkmn} v_{imnl} = C_{jk00} v_{i00l} + \sum_{m≥1} C_{jkm0} v_{im0l} + \sum_{n≥1} C_{jk0n} v_{i0nl} + \sum_{m≥1,n≥1} C_{jkmn} v_{imnl}
 
-You can check that C_{jk}^{0n} = C_{kj}^{n0}. In Python it comes to
+You can check that C_{jk0n} = C_{kjn0}. In Python it comes to
 #+BEGIN_EXAMPLE
 Dxx_v = {}
 for b in B:
