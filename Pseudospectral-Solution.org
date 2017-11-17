@@ -1,0 +1,38 @@
+This attempt to solve the system is to be based on the "pseudospectral" approach described in Numerical Recipes (2007). It assumes that recovery rate is zero -- that's not strictly necessary but will make the computation a little less demanding and the description a little more tight.
+
+To do: describe the lattice.
+
+*** Boundary Derivatives
+
+An example. Suppose v to be defined on a four-dimensional grid, indexed by i, j, k and l. Differentiating with respect to the second dimension,
+
+(D_{x}v)_{ijkl} = \sum_{m} A_{j}^{m} v_{imkl} = A_{j}^{0} v_{i0kl} + \sum_{m≥1} A_{j}^{m} v_{imkl}
+for appropriate A.
+
+NumPy's [[https://docs.scipy.org/doc/numpy/reference/generated/numpy.einsum.html][einsum]] allows us to write
+#+BEGIN_EXAMPLE
+m, n = 24, 25
+Dx_v = {}
+for b in B:
+    for s, j in enumerate(B):
+        Dx_v[b, j] = (np.einsum(COEFF['first_deriv_edge'], (j,), v[B[:s] + B[s+1:]][b], B[:s] + B[s+1:])
+                      + np.einsum(COEFF['first_deriv_interior'], (j, m), v[B][b], B[:s] + (m,) + B[s+1:]))
+#+END_EXAMPLE
+
+Differentiating again with respect to the the second dimension we get something that looks similar. But if it is with respect to the third dimension then
+
+(D_{xx}v)_{ijkl} = \sum_{mn} C_{jk}^{mn} v_{imnl} = C_{jk}^{00} v_{i00l} + \sum_{m≥1} C_{jk}^{m0} v_{im0l} + \sum_{n≥1} C_{jk}^{0n} v_{i0nl} + \sum_{m≥1,n≥1} C_{jk}^{mn} v_{imnl}
+
+You can check that C_{jk}^{0n} = C_{kj}^{n0}. In Python it comes to
+#+BEGIN_EXAMPLE
+Dxx_v = {}
+for b in B:
+    for s, j in enumerate(B):
+        Dxx_v[b, j, j] = (np.einsum(COEFF['second_deriv_edge'], (j,), v[B[:s] + B[s+1:]][b], B[:s] + B[s+1:])
+                          + np.einsum(COEFF['second_deriv_interior'], (j, n), v[B][b], B[:s] + (n,) + B[s+1:]))
+    for (s, j), (t, k) in combinations(enumerate(B), 2):
+        Dxx_v[b, j, k] = (np.einsum(COEFF['cross_deriv_corner'], (j, k), v[B[:s] + B[s+1:t] + B[t+1:]][b], B[:s] + B[s+1:t] + B[t+1:])
+                          + np.einsum(COEFF['cross_deriv_edge'], (j, k, m), v[B[:t] + B[t+1:]][b], B[:s] + (m,) + B[s+1:t] + B[t+1:])
+                          + np.einsum(COEFF['cross_deriv_edge'], (k, j, n), v[B[:s] + B[s+1:]][b], B[:s] + B[s+1:t] + (n,) + B[t+1:])
+                          + np.einsum(COEFF['cross_deriv_interior'], (j, k, m, n), v[B][b], B[:s] + (m,) + B[s+1:t] + (n,) + B[t+1:]))
+#+END_EXAMPLE
