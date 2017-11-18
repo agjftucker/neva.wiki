@@ -2,11 +2,11 @@ This attempt to solve the system is to be based on the "pseudospectral" approach
 
 To do: describe the lattice.
 
-*** Boundary Derivatives
+*** Boundary derivatives
 
 An example. Suppose v to be defined on a four-dimensional grid, indexed by i, j, k and l. Differentiating with respect to the second dimension,
 
-(D_{x2}v)_{ijkl} = \sum_{m} A_{jm} v_{imkl} = A_{j0} v_{i0kl} + \sum_{m≥1} A_{jm} v_{imkl}
+(D_{x2}v)_{ijkl} = \sum_{m} A_{jm}v_{imkl} = A_{j0}v_{i0kl} + \sum_{m≥1} A_{jm}v_{imkl}
 for appropriate A.
 
 NumPy's [[https://docs.scipy.org/doc/numpy/reference/generated/numpy.einsum.html][einsum]] allows us to write
@@ -19,9 +19,9 @@ for b in B:
                       + np.einsum(COEFF['first_deriv_interior'], (j, m), v[B][b], B[:s] + (m,) + B[s+1:]))
 #+END_EXAMPLE
 
-Differentiating again with respect to the the second dimension we get something that looks similar. But if it is with respect to the third dimension then
+Another differentiation with respect to the the second dimension gives an expression of similar form. But suppose it is instead with respect to the third dimension, then we have
 
-(D_{x2x3}v)_{ijkl} = \sum_{mn} C_{jkmn} v_{imnl} = C_{jk00} v_{i00l} + \sum_{m≥1} C_{jkm0} v_{im0l} + \sum_{n≥1} C_{jk0n} v_{i0nl} + \sum_{m≥1,n≥1} C_{jkmn} v_{imnl}
+(D_{x2x3}v)_{ijkl} = \sum_{mn} C_{jkmn}v_{imnl} = C_{jk00}v_{i00l} + \sum_{m≥1} C_{jkm0}v_{im0l} + \sum_{n≥1} C_{jk0n}v_{i0nl} + \sum_{m≥1,n≥1} C_{jkmn}v_{imnl}
 
 You can check that C_{jk0n} = C_{kjn0}. In Python it comes to
 #+BEGIN_EXAMPLE
@@ -36,3 +36,27 @@ for b in B:
                           + np.einsum(COEFF['cross_deriv_edge'], (k, j, n), v[B[:s] + B[s+1:]][b], B[:s] + B[s+1:t] + (n,) + B[t+1:])
                           + np.einsum(COEFF['cross_deriv_interior'], (j, k, m, n), v[B][b], B[:s] + (m,) + B[s+1:t] + (n,) + B[t+1:]))
 #+END_EXAMPLE
+
+*** The transformed PDE
+
+From [[https://github.com/agjftucker/neva/wiki#black-scholes-merton-in-multiple-spatial-dimensions][a previous section]] we have
+½ \sum_{k} S_{kk} D_{yk}v - ½ \sum_{kl} D_{ykyl}v + v - 1 = 0.
+
+Now D_{yk}v = \sum_{i} D_{xi}v D_{yk}x_{i} and
+D_{ykyl}v = \sum_{i} (D_{xi}v D_{ykyl}x_{i} + D_{yk}x_{i} \sum_{j} D_{xixj}v D_{yl}x_{j}) so
+
+½ \sum_{k} S_{kk} D_{yk}v = ½ \sum_{i} (\sum_{k} S_{kk} D_{yk}x_{i}) D_{xi}v
+and
+½ \sum_{kl} S_{kl} D_{ykyl}v = ½ \sum_{i} (\sum_{kl} S_{kl} D_{ykyl}x_{i}) D_{xi}v + ½ \sum_{ij} (\sum_{kl} S_{kl} D_{yk}x_{i} D_{yl}x_{j}) D_{xixj}v.
+
+Our PDE becomes
+
+½ \sum_{i} (\sum_{k} S_{kk} D_{yk}x_{i} - \sum_{kl} S_{kl} D_{ykyl}x_{i}) D_{xi}v - ½ \sum_{ij} (\sum_{kl} D_{yk}x_{i} D_{yl}x_{j}) D_{xixj}v + v - 1 = 0
+
+otherwise written
+
+\sum_{i} (q_{i} D_{xi}v - ½ P_{ii} D_{xixi}v) - \sum_{i<j} P_{ij} D_{xixj}v + v - 1 = 0 with
+
+q_{i} = ½ \sum_{k} S_{kk} (D_{yk}x_{i} - D_{ykyk}x_{i}) - \sum_{k<l} S_{kl} D_{ykyl}x_{i} and
+
+P_{ij} = \sum_{kl} S_{kl} D_{yk}x_{i} D_{yl}x_{j}.
