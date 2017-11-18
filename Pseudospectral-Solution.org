@@ -47,6 +47,7 @@ D_{ykyl}v = \sum_{i} (D_{xi}v D_{ykyl}x_{i} + D_{yk}x_{i} \sum_{j} D_{xixj}v D_{
 
 ½ \sum_{k} S_{kk} D_{yk}v = ½ \sum_{i} (\sum_{k} S_{kk} D_{yk}x_{i}) D_{xi}v
 and
+
 ½ \sum_{kl} S_{kl} D_{ykyl}v = ½ \sum_{i} (\sum_{kl} S_{kl} D_{ykyl}x_{i}) D_{xi}v + ½ \sum_{ij} (\sum_{kl} S_{kl} D_{yk}x_{i} D_{yl}x_{j}) D_{xixj}v.
 
 Our PDE becomes
