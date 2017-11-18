@@ -58,6 +58,6 @@ otherwise written
 
 \sum_{i} (q_{i} D_{xi}v - ½ P_{ii} D_{xixi}v) - \sum_{i<j} P_{ij} D_{xixj}v + v - 1 = 0 with
 
-q_{i} = ½ \sum_{k} S_{kk} (D_{yk}x_{i} - D_{ykyk}x_{i}) - \sum_{k<l} S_{kl} D_{ykyl}x_{i} and
+P_{ij} = \sum_{kl} S_{kl} D_{yk}x_{i} D_{yl}x_{j} and
 
-P_{ij} = \sum_{kl} S_{kl} D_{yk}x_{i} D_{yl}x_{j}.
+q_{i} = ½ \sum_{k} S_{kk} (D_{yk}x_{i} - D_{ykyk}x_{i}) - \sum_{k<l} S_{kl} D_{ykyl}x_{i}.
