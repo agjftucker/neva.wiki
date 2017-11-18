@@ -52,7 +52,7 @@ and
 
 Our PDE becomes
 
-½ \sum_{i} (\sum_{k} S_{kk} D_{yk}x_{i} - \sum_{kl} S_{kl} D_{ykyl}x_{i}) D_{xi}v - ½ \sum_{ij} (\sum_{kl} D_{yk}x_{i} D_{yl}x_{j}) D_{xixj}v + v - 1 = 0
+½ \sum_{i} (\sum_{k} S_{kk} D_{yk}x_{i} - \sum_{kl} S_{kl} D_{ykyl}x_{i}) D_{xi}v - ½ \sum_{ij} (\sum_{kl} S_{kl} D_{yk}x_{i} D_{yl}x_{j}) D_{xixj}v + v - 1 = 0
 
 otherwise written
 
