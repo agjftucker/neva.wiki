@@ -4,7 +4,7 @@ To do: describe the lattice.
 
 *** Boundary derivatives
 
-An example. Suppose v to be defined on a four-dimensional grid, indexed by i, j, k and l. Differentiating with respect to the second dimension,
+An example. Suppose v(x_{1},x_{2},x_{3},x_{4}) to be specified on a grid indexed by i, j, k and l. Differentiating with respect to x_{2},
 
 (D_{x2}v)_{ijkl} = \sum_{m} A_{jm}v_{imkl} = A_{j0}v_{i0kl} + \sum_{m≥1} A_{jm}v_{imkl}
 for appropriate A.
@@ -19,7 +19,7 @@ for b in B:
                       + np.einsum(COEFF['first_deriv_interior'], (j, m), v[B][b], B[:s] + (m,) + B[s+1:]))
 #+END_EXAMPLE
 
-Another differentiation with respect to the the second dimension gives an expression of similar form. But suppose it is instead with respect to the third dimension, then we have
+Another differentiation with respect to x_{2} gives an expression of similar form. But suppose it is instead with respect to x_{3}---then we have
 
 (D_{x2x3}v)_{ijkl} = \sum_{mn} C_{jkmn}v_{imnl} = C_{jk00}v_{i00l} + \sum_{m≥1} C_{jkm0}v_{im0l} + \sum_{n≥1} C_{jk0n}v_{i0nl} + \sum_{m≥1,n≥1} C_{jkmn}v_{imnl}
 
@@ -56,8 +56,8 @@ Our PDE becomes
 
 otherwise written
 
-\sum_{i} (q_{i} D_{xi}v - ½ P_{ii} D_{xixi}v) - \sum_{i<j} P_{ij} D_{xixj}v + v - 1 = 0 with
+½ \sum_{i} (q_{i} D_{xi}v - P_{ii} D_{xixi}v) - \sum_{i<j} P_{ij} D_{xixj}v + v - 1 = 0 with
 
-P_{ij} = \sum_{kl} S_{kl} D_{yk}x_{i} D_{yl}x_{j} and
+P_{ij} = \sum_{k} S_{kk} D_{yk}x_{i} D_{yk}x_{j} + \sum_{k<l} S_{kl} (D_{yk}x_{i} D_{yl}x_{j} + D_{yk}x_{j} D_{yl}x_{i}) and
 
-q_{i} = ½ \sum_{k} S_{kk} (D_{yk}x_{i} - D_{ykyk}x_{i}) - \sum_{k<l} S_{kl} D_{ykyl}x_{i}.
+q_{i} = \sum_{k} S_{kk} (D_{yk}x_{i} - D_{ykyk}x_{i}) - 2 \sum_{k<l} S_{kl} D_{ykyl}x_{i}.
