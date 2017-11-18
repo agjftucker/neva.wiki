@@ -40,7 +40,7 @@ for b in B:
 *** The transformed PDE
 
 From [[https://github.com/agjftucker/neva/wiki#black-scholes-merton-in-multiple-spatial-dimensions][a previous section]] we have
-½ \sum_{k} S_{kk} D_{yk}v - ½ \sum_{kl} D_{ykyl}v + v - 1 = 0.
+½ \sum_{k} S_{kk} D_{yk}v - ½ \sum_{kl} S_{kl} D_{ykyl}v + v - 1 = 0.
 
 Now D_{yk}v = \sum_{i} D_{xi}v D_{yk}x_{i} and
 D_{ykyl}v = \sum_{i} (D_{xi}v D_{ykyl}x_{i} + D_{yk}x_{i} \sum_{j} D_{xixj}v D_{yl}x_{j}) so
