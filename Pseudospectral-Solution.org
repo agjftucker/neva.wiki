@@ -1,4 +1,4 @@
-This attempt to solve the system is to be based on the "pseudospectral" approach described in Numerical Recipes (2007). It assumes that recovery rate is zero -- that's not strictly necessary but will make the computation a little less demanding and the description a little more tight.
+This attempt to solve the system is to be based on the "pseudospectral" approach described in Numerical Recipes (2007). It assumes that recovery rate is zero---that's not strictly necessary but will make the computation a little less demanding and the description a little more tight.
 
 To do: describe the lattice.
 
@@ -13,10 +13,10 @@ NumPy's [[https://docs.scipy.org/doc/numpy/reference/generated/numpy.einsum.html
 #+BEGIN_EXAMPLE
 m, n = 24, 25
 Dx_v = {}
-for b in B:
+for i in B:
     for s, j in enumerate(B):
-        Dx_v[b, j] = (np.einsum(COEFF['first_deriv_edge'], (j,), v[B[:s] + B[s+1:]][b], B[:s] + B[s+1:])
-                      + np.einsum(COEFF['first_deriv_interior'], (j, m), v[B][b], B[:s] + (m,) + B[s+1:]))
+        Dx_v[i, j] = ((0.0 if i == j else np.einsum(COEFF['first_deriv_edge'], (j,), v[B[:s] + B[s+1:]][i], B[:s] + B[s+1:]))
+                      + np.einsum(COEFF['first_deriv_interior'], (j, m), v[B][i], B[:s] + (m,) + B[s+1:]))
 #+END_EXAMPLE
 
 Another differentiation with respect to x_{2} gives an expression of similar form. But suppose it is instead with respect to x_{3}---then we have
@@ -26,15 +26,15 @@ Another differentiation with respect to x_{2} gives an expression of similar for
 You can check that C_{jk0n} = C_{kjn0}. In Python it comes to
 #+BEGIN_EXAMPLE
 Dxx_v = {}
-for b in B:
+for i in B:
     for s, j in enumerate(B):
-        Dxx_v[b, j, j] = (np.einsum(COEFF['second_deriv_edge'], (j,), v[B[:s] + B[s+1:]][b], B[:s] + B[s+1:])
-                          + np.einsum(COEFF['second_deriv_interior'], (j, m), v[B][b], B[:s] + (m,) + B[s+1:]))
+        Dxx_v[i, j, j] = ((0.0 if i == j else np.einsum(COEFF['second_deriv_edge'], (j,), v[B[:s] + B[s+1:]][i], B[:s] + B[s+1:]))
+                          + np.einsum(COEFF['second_deriv_interior'], (j, m), v[B][i], B[:s] + (m,) + B[s+1:]))
     for (s, j), (t, k) in combinations(enumerate(B), 2):
-        Dxx_v[b, j, k] = (np.einsum(COEFF['cross_deriv_corner'], (j, k), v[B[:s] + B[s+1:t] + B[t+1:]][b], B[:s] + B[s+1:t] + B[t+1:])
-                          + np.einsum(COEFF['cross_deriv_edge'], (j, k, m), v[B[:t] + B[t+1:]][b], B[:s] + (m,) + B[s+1:t] + B[t+1:])
-                          + np.einsum(COEFF['cross_deriv_edge'], (k, j, n), v[B[:s] + B[s+1:]][b], B[:s] + B[s+1:t] + (n,) + B[t+1:])
-                          + np.einsum(COEFF['cross_deriv_interior'], (j, k, m, n), v[B][b], B[:s] + (m,) + B[s+1:t] + (n,) + B[t+1:]))
+        Dxx_v[i, j, k] = ((0.0 if i in (j, k) else np.einsum(COEFF['cross_deriv_corner'], (j, k), v[B[:s] + B[s+1:t] + B[t+1:]][i], B[:s] + B[s+1:t] + B[t+1:]))
+                          + (0.0 if i == k else np.einsum(COEFF['cross_deriv_edge'], (j, k, m), v[B[:t] + B[t+1:]][i], B[:s] + (m,) + B[s+1:t] + B[t+1:]))
+                          + (0.0 if i == j else np.einsum(COEFF['cross_deriv_edge'], (k, j, n), v[B[:s] + B[s+1:]][i], B[:s] + B[s+1:t] + (n,) + B[t+1:]))
+                          + np.einsum(COEFF['cross_deriv_interior'], (j, k, m, n), v[B][i], B[:s] + (m,) + B[s+1:t] + (n,) + B[t+1:]))
 #+END_EXAMPLE
 
 *** The transformed PDE
@@ -90,4 +90,17 @@ def a(u):
             + u).reshape(-1)
 N = np.prod(grid_shape)
 A = LinearOperator((N, N), matvec=a)
+#+END_EXAMPLE
+and the constant term, depending on boundary conditions that vary with the bank,
+#+BEGIN_EXAMPLE
+def b(k):
+    m, n = 24, 25
+    return (1.0 - 0.5 * np.sum(q[i] * np.einsum(COEFF['first_deriv_edge'], (i,), v[B[:s] + B[s+1:]][k], B[:s] + B[s+1:])
+                               - P[i, i] * np.einsum(COEFF['second_deriv_edge'], (i,), v[B[:s] + B[s+1:]][k], B[:s] + B[s+1:])
+                               for s, i in enumerate(B) if k != i)
+            + np.sum(P[i, j] *
+                     ((0.0 if k in (i, j) else np.einsum(COEFF['cross_deriv_corner'], (i, j), v[B[:s] + B[s+1:t] + B[t+1:]][k], B[:s] + B[s+1:t] + B[t+1:]))
+                      + (0.0 if k == j else np.einsum(COEFF['cross_deriv_edge'], (i, j, m), v[B[:t] + B[t+1:]][k], B[:s] + (m,) + B[s+1:t] + B[t+1:]))
+                      + (0.0 if k == i else np.einsum(COEFF['cross_deriv_edge'], (j, i, n), v[B[:s] + B[s+1:]][k], B[:s] + B[s+1:t] + (n,) + B[t+1:])))
+                     for (s, i), (t, j) in combinations(enumerate(B, 2)))).reshape(-1)
 #+END_EXAMPLE
