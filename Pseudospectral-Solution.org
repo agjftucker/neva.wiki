@@ -61,3 +61,33 @@ otherwise written
 P_{ij} = \sum_{k} S_{kk} D_{yk}x_{i} D_{yk}x_{j} + \sum_{k<l} S_{kl} (D_{yk}x_{i} D_{yl}x_{j} + D_{yk}x_{j} D_{yl}x_{i}) and
 
 q_{i} = \sum_{k} S_{kk} (D_{yk}x_{i} - D_{ykyk}x_{i}) - 2 \sum_{k<l} S_{kl} D_{ykyl}x_{i}.
+
+#+BEGIN_EXAMPLE
+from itertools import combinations, combinations_with_replacement
+
+P = {(i, j) : (np.sum(S[k, k] * Dy_x(i, k) * Dy_x(j, k) for k in B)
+               + np.sum(S[k, l] * (Dy_x(i, k) * Dy_x(j, l) + Dy_x(j, k) * Dy_x(i, l)) for k, l in combinations(B, 2)))
+     for i, j in combinations_with_replacement(B, 2)}
+q = {i : (np.sum(S[k, k] * (Dy_x(i, k) - Dyy_x(i, k, k)) for k in B)
+          - 2.0 * np.sum(S[k, l] * Dyy_x(i, k, l) for k, l in combinations(B, 2))) for i in B}
+#+END_EXAMPLE
+
+Now we can define the linear operator associated with this PDE,
+
+#+BEGIN_EXAMPLE
+from itertools import repeat
+from scipy.sparse.linalg import LinearOperator
+
+n_banks = len(B)
+grid_shape = tuple(repeat(GRID_LEN, n_banks))
+def a(u):
+    m, n = 24, 25
+    u.resize(grid_shape)
+    return (0.5 * np.sum(q[i] * np.einsum(COEFF['first_deriv_interior'], (i, m), u, B[:s] + (m,) + B[s+1:])
+                         - P[i, i] * np.einsum(COEFF['second_deriv_interior'], (i, m), u, B[:s] + (m,) + B[s+1:]) for s, i in enumerate(B))
+            - np.sum(P[i, j] * np.einsum(COEFF['cross_deriv_interior'], (i, j, m, n), u, B[:s] + (m,) + B[s+1:t] + (n,) + B[t+1:])
+                     for (s, i), (t, j) in combinations(enumerate(B), 2))
+            + u).reshape(-1)
+N = np.prod(grid_shape)
+A = LinearOperator((N, N), matvec=a)
+#+END_EXAMPLE
