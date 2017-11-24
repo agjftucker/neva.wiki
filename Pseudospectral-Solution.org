@@ -112,6 +112,6 @@ def b(k):
 
 The simplest transform I can think of is
 
-y_{j} = (1 + x_{j}) \eta_{j} + \log(z_{j} - \sum_{i≠j} v^{(j)}_{i}L_{ij}) with x \in [-1,1]
+y_{j} = (1 + x_{j}) \eta_{j} + \log(z_{j} - \sum_{i≠j} v^{(j)}_{i} L_{ij}) with x_{j} \in [-1, 1]
 
 But I am not particularly happy with it because unless interbank assets are small compared to volatility, its bijectivity may be lost. Any suggestions for improvement would be gratefully received.
