@@ -45,7 +45,9 @@ The 0.0 terms come from our assumption of failure with zero recovery when the va
 From [[https://github.com/agjftucker/neva/wiki#black-scholes-merton-in-multiple-spatial-dimensions][a previous section]] we have
 ½ \sum_{k} S_{kk} D_{yk}v - ½ \sum_{kl} S_{kl} D_{ykyl}v + v - 1 = 0.
 
-Consider a transformation between the y of the original space and the x of the neatly cuboid space required for the pseudospectral procedure. D_{yk}v = \sum_{i} D_{xi}v D_{yk}x_{i} and
+Consider a transformation between the *y* of the original space and the *x* of the neatly cuboid space required for the pseudospectral procedure.
+
+D_{yk}v = \sum_{i} D_{xi}v D_{yk}x_{i} and
 D_{ykyl}v = \sum_{i} (D_{xi}v D_{ykyl}x_{i} + D_{yk}x_{i} \sum_{j} D_{xixj}v D_{yl}x_{j}) so
 
 ½ \sum_{k} S_{kk} D_{yk}v = ½ \sum_{i} (\sum_{k} S_{kk} D_{yk}x_{i}) D_{xi}v
@@ -107,3 +109,9 @@ def b(k):
                       + (0.0 if k == i else np.einsum(COEFF['cross_deriv_edge'], (j, i, n), v[B[:s] + B[s+1:]][k], B[:s] + B[s+1:t] + (n,) + B[t+1:])))
                      for (s, i), (t, j) in combinations(enumerate(B, 2)))).reshape(-1)
 #+END_EXAMPLE
+
+The simplest transform I can think of is
+
+y_{j} = (1 + x_{j}) \eta_{j} + \log(z_{j} - \sum_{i≠j} v^{(j)}_{i}L_{ij}) with x \in [-1,1]
+
+But I am not particularly happy with it because unless interbank assets are small compared to volatility, its bijectivity may be lost. Any suggestions for improvement would be gratefully received.
