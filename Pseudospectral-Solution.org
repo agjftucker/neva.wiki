@@ -36,13 +36,16 @@ for i in B:
                           + (0.0 if i == j else np.einsum(COEFF['cross_deriv_edge'], (k, j, n), v[B[:s] + B[s+1:]][i], B[:s] + B[s+1:t] + (n,) + B[t+1:]))
                           + np.einsum(COEFF['cross_deriv_interior'], (j, k, m, n), v[B][i], B[:s] + (m,) + B[s+1:t] + (n,) + B[t+1:]))
 #+END_EXAMPLE
+The j, k, m and n in the above code snippets are supposed to be reminiscent of the j, k, m and n in the mathematical formula, but no they do not correspond exactly.
+
+The 0.0 terms come from our assumption of failure with zero recovery when the value of a bank's assets falls below the value of its liabilities.
 
 *** The transformed PDE
 
 From [[https://github.com/agjftucker/neva/wiki#black-scholes-merton-in-multiple-spatial-dimensions][a previous section]] we have
 ½ \sum_{k} S_{kk} D_{yk}v - ½ \sum_{kl} S_{kl} D_{ykyl}v + v - 1 = 0.
 
-Now D_{yk}v = \sum_{i} D_{xi}v D_{yk}x_{i} and
+Consider a transformation between the y of the original space and the x of the neatly cuboid space required for the pseudospectral procedure. D_{yk}v = \sum_{i} D_{xi}v D_{yk}x_{i} and
 D_{ykyl}v = \sum_{i} (D_{xi}v D_{ykyl}x_{i} + D_{yk}x_{i} \sum_{j} D_{xixj}v D_{yl}x_{j}) so
 
 ½ \sum_{k} S_{kk} D_{yk}v = ½ \sum_{i} (\sum_{k} S_{kk} D_{yk}x_{i}) D_{xi}v
