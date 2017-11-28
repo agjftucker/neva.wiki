@@ -110,8 +110,21 @@ def b(k):
                      for (s, i), (t, j) in combinations(enumerate(B, 2)))).reshape(-1)
 #+END_EXAMPLE
 
-The simplest transform I can think of is
+From the above, we can see that we are going to need expressions for (D_{yk} *x*) and (D_{ykyl} *x*). Suppose that *x* (*y*) is given implicitly by the solution of *G* (*x* (*y*), *y*) = *0*.
 
-y_{j} = (1 + x_{j}) \eta_{j} + \log(z_{j} - \sum_{i≠j} v^{(j)}_{i} L_{ij}) with x_{j} \in [-1, 1]
+For any k, we have
+(D_{yk} *G*) + \sum_{m} (D_{xm} *G*) (D_{yk} x_{m}) = *0*.
+This may be written (D_{yk} *G*) + (D_{*x*} *G*) (D_{yk} *x*) = *0*
+which immediately gives us
 
-But I am not particularly happy with it because unless interbank assets are small compared to volatility, its bijectivity may be lost. Any suggestions for improvement would be gratefully received.
+(D_{yk} *x*) = -(D_{*x*} *G*)^{-1} (D_{yk} *G*).
+
+Now for any l, we have
+(D_{ykyl} *G*) + \sum_{n} (D_{xnyk} *G*) (D_{yl} x_{n}) + \sum_{m} (D_{xmyl} *G*) (D_{yk} x_{m}) + \sum_{mn} (D_{yk} x_{m}) (D_{xmxn} *G*) (D_{yl} x_{n}) + \sum_{m} (D_{xm} *G*) (D_{ykyl} x_{m}) = *0*.
+
+(D_{ykyl} *x*) = -(D_{*x*} *G*)^{-1} ((D_{ykyl} *G*) + \sum_{n} (D_{xnyk} *G*) (D_{yl} x_{n}) + \sum_{m} (D_{xmyl} *G*) (D_{yk} x_{m}) + \sum_{mn} (D_{yk} x_{m}) (D_{xmxn} *G*) (D_{yl} x_{n})).
+
+The simplest transform appears to be
+y_{k} = (1 + x_{k}) \eta_{k} + \log(z_{k} - \sum_{j≠k} v^{(k)}_{j} L_{jk}) with x_{k} \in [-1, 1],
+giving G_{k}(*x*, *y*) = (1 + x_{k}) \eta_{k} + \log(z_{k} - \sum_{j≠k} v^{(k)}_{j} L_{jk}) - y_{k}.
+But I am not happy with it because unless interbank assets are small compared to volatility, its bijectivity may be lost.
