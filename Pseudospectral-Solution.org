@@ -107,7 +107,7 @@ def b(k):
                      ((0.0 if k in (i, j) else np.einsum(COEFF['cross_deriv_corner'], (i, j), v[B[:s] + B[s+1:t] + B[t+1:]][k], B[:s] + B[s+1:t] + B[t+1:]))
                       + (0.0 if k == j else np.einsum(COEFF['cross_deriv_edge'], (i, j, m), v[B[:t] + B[t+1:]][k], B[:s] + (m,) + B[s+1:t] + B[t+1:]))
                       + (0.0 if k == i else np.einsum(COEFF['cross_deriv_edge'], (j, i, n), v[B[:s] + B[s+1:]][k], B[:s] + B[s+1:t] + (n,) + B[t+1:])))
-                     for (s, i), (t, j) in combinations(enumerate(B, 2)))).reshape(-1)
+                     for (s, i), (t, j) in combinations(enumerate(B), 2))).reshape(-1)
 #+END_EXAMPLE
 
 From the above, we can see that we are going to need expressions for (D_{yk} *x*) and (D_{ykyl} *x*). Suppose that *x* (*y*) is given implicitly by the solution of *G* (*x* (*y*), *y*) = *0*.
