@@ -39,3 +39,8 @@ D_{t}u = ½ \sum_{i} S_{ii} D_{yi}u - ½ \sum_{ij} S_{ij} D_{yiyj}u.
 Consider now the valuation of the whole bond portfolio (continuously replenished as described in the previous section). The steady state equation is
 
 ½ \sum_{i} S_{ii} D_{yi}v - ½ \sum_{ij} S_{ij} D_{yiyj}v + v - 1 = 0.
+
+*** Lattice Construction
+
+[[https://github.com/agjftucker/neva/blob/master/wikipics/lattice.png]]
+Dependencies among solutions with different sets of banks presumed to survive
