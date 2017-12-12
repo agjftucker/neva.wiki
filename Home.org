@@ -1,4 +1,6 @@
-I plan to use this Github project (my first!) to argue for certain refinements to the NEVA algorithm. It is progress that this year's iteration allows for default at times other than some final maturity date T, but to my mind a properly coherent model requires a little more work.
+I met Paolo Barucca at the CoSyDy workshop at QMUL in July of last year, having listened to his talk on the initial version of this valuation scheme. We discussed the potential multiplicity of solutions, a problem I was convinced should go away given the correct adaptation to his approach. The only concrete suggestion I made at that time was that one should allow for default at times preceding final maturity T, and I am pleased to see that is an idea that has made it into the subsequent iteration. But there is more to the full and correct scheme as I envision it.
+
+I have written a little code to make sure I understand myself what I am proposing. At the time of writing (12 Dec 17) I claim no more for it than that it runs. The meat is in lattice.py. I chose the pseudospectral method of solving PDEs for its parsimony (the computation is potentially a heavy one) but I am beginning to doubt the wisdom of that choice.
 
 *** Dispensing with time
 
@@ -12,7 +14,7 @@ D_{t}v = ½ σ^{2} D_{y}v - ½ σ^{2} D_{yy}v + v - 1 = 0.
 The v term plays the same role in this steady state equation as the m term did in the previous one, that is, one of a continual replenishing of the bond portfolio. We also see a constant "loss" term to represent maturing debt, whose value will be realised as cash. If our portfolio were replenished with debt bought at face value then we should require exactly that amount of cash to do so. In practice risky debt should come at a discount, so there is profit to be made in lending to a risky counterparty as long as it does not in fact default. But to take account of such profits and profit motives is beyond the current scope of the model.
 
 The steady state valuation equation in one dimension happens to have an exact solution
-v = 1 - \exp{-½(-1 + √(1+8/\sigma^{2}))y}. Unfortunately we will be able to make only limited use of that if we are to address another faulty assumption implicit in NEVA, again relating to a bank's barrier of failure. It is that such a barrier is independent not only of time but also of any asset value other than the one corresponding to the bank's own portfolio.
+v = 1 - \exp{-½(-1 + √(1+8/\sigma^{2}))y}. Unfortunately we will be able to make only limited use of that if we are to address another dubious assumption implicit in NEVA, again relating to a bank's barrier of failure. It is that such a barrier is independent not only of time but also of any asset value other than the one corresponding to the bank's own portfolio.
 I propose to abandon this assumption entirely, and instead to base our treatment on a valuation PDE constructed in multiple spatial dimensions, each corresponding to the portfolio of a different bank. (If you were wondering where asset value correlations had got to, we shall see them here.) But solving it is likely to be a much more demanding task computationally.
 
 *** Black-Scholes-Merton in multiple spatial dimensions
@@ -44,3 +46,4 @@ Consider now the valuation of the whole bond portfolio (continuously replenished
 
 [[https://github.com/agjftucker/neva/blob/master/wikipics/lattice.png]]
 Dependencies among solutions with different sets of banks presumed to survive
+
