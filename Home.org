@@ -1,6 +1,6 @@
 I met Paolo Barucca at a CoSyDy workshop at QMUL in July of last year, having heard his talk on an earlier version of the NEVA scheme. We discussed the potential multiplicity of solutions, a problem I was convinced should go away given the correct adaptation to his approach. The only concrete suggestion I made at that time was that one should allow for default at times preceding final maturity T, and I am pleased to see that that idea made it into the subsequent iteration. But I believe there is a little more work required to make the scheme properly coherent.
 
-I have written some prototype Python code, mainly to be sure that I understand myself my proposal. At the time of writing (12 Dec 17) I can claim no more for it than that it runs. The file lattice.py contains the bulk of my contribution. I chose the pseudospectral method of solving PDEs for its parsimony (the computation is potentially a heavy one) but I am beginning to think another method might be more suited.
+I have written some prototype Python code, mainly to be sure that I understand myself my proposal. At the time of writing (12 Dec 17) I can claim no more for it than that it runs. The file lattice.py contains the bulk of my contribution. I chose the pseudospectral method of solving PDEs for its parsimony (the computation is potentially a heavy one) but I am beginning to think another method (e.g. multigrid, possibly with something like PCA to reduce dimensionality) might be better suited.
 
 *** Dispensing with time
 
@@ -11,7 +11,7 @@ The m term in that last equation represents a continuous replenishing of the bon
 
 D_{t}v = ½ σ^{2} D_{y}v - ½ σ^{2} D_{yy}v + v - 1 = 0.
 
-Just like the m term in the previous one, the v term in this steady state equation represents a continuous replenishing of the bond portfolio. The constant loss term (- 1) represents maturing debt, the value of which will be realised as cash. If our portfolio were replenished with debt bought at face value then we should require exactly that amount of cash to do so. In practice risky debt ought to come at a discount, so there is profit to be made in lending to a risky counterparty so long as it does not in fact default. But to take account of such profits and profit motives is beyond the scope of the model as it stands.
+Just like the m term in the previous one, the v term in this steady state equation represents a continuous replenishing of the bond portfolio. The constant loss term (- 1) represents maturing debt, the value of which will be realised as cash. If our portfolio were replenished with debt bought at face value then we should require exactly that amount of cash to do so. In practice risky debt ought to come at a discount, so there is profit to be made in lending to a risky counterparty so long as it does not in fact default. But to take account of such profits and profit motives is beyond the scope of this model.
 
 The steady state valuation equation in one dimension happens to have an exact solution,
 v = 1 - \exp{-½(-1 + √(1+8/\sigma^{2}))y}. Unfortunately we will be able to make only limited use of that if we are to address another dubious assumption implicit in NEVA, again relating to a bank's barrier of failure. It is that such a barrier is independent not only of time but also of any asset value other than the one corresponding to the bank's own portfolio.
@@ -30,7 +30,7 @@ Now du = D_{t}u dt + \sum_{i} D_{ai}u da_{i} + ½ \sum_{ij} D_{aiaj}u da_{i}da_{
 Make h_{i} = -D_{ai}u so that
 d\Pi = du + \sum_{i} h_{i} da_{i} = (D_{t}u + ½ \sum_{ij} S_{ij}a_{i}a_{j} D_{aiaj}u) dt.
 
-Uncertainty has been hedged away in this last expression, so assuming that significant arbitrage is impossible (also assuming zero interest rate and coupon payments), we come to the multi-dimensional Black-Scholes-Merton PDE
+Uncertainty has been hedged away in this last expression. Let us make the standard assumption that significant arbitrage is impossible, while neglecting interest rates and coupon payments; hence we come to the multi-dimensional Black-Scholes-Merton PDE
 
 D_{t}u = -½ \sum_{ij} S_{ij}a_{i}a_{j} D_{aiaj}u.
 
