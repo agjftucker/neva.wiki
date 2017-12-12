@@ -1,19 +1,19 @@
-I met Paolo Barucca at the CoSyDy workshop at QMUL in July of last year, having listened to his talk on the initial version of this valuation scheme. We discussed the potential multiplicity of solutions, a problem I was convinced should go away given the correct adaptation to his approach. The only concrete suggestion I made at that time was that one should allow for default at times preceding final maturity T, and I am pleased to see that is an idea that has made it into the subsequent iteration. But there is more to the full and correct scheme as I envision it.
+I met Paolo Barucca at a CoSyDy workshop at QMUL in July of last year, having heard his talk on an earlier version of the NEVA scheme. We discussed the potential multiplicity of solutions, a problem I was convinced should go away given the correct adaptation to his approach. The only concrete suggestion I made at that time was that one should allow for default at times preceding final maturity T, and I am pleased to see that that idea made it into the subsequent iteration. But I believe there is a little more work required to make the scheme properly coherent.
 
-I have written a little code to make sure I understand myself what I am proposing. At the time of writing (12 Dec 17) I claim no more for it than that it runs. The meat is in lattice.py. I chose the pseudospectral method of solving PDEs for its parsimony (the computation is potentially a heavy one) but I am beginning to doubt the wisdom of that choice.
+I have written some prototype Python code, mainly to be sure that I understand myself my proposal. At the time of writing (12 Dec 17) I can claim no more for it than that it runs. The file lattice.py contains the bulk of my contribution. I chose the pseudospectral method of solving PDEs for its parsimony (the computation is potentially a heavy one) but I am beginning to think another method might be more suited.
 
 *** Dispensing with time
 
 Let m(t, τ) = e^{-τ} be the density function for time to maturity \tau of debt held at time t.
 It has mass \int_{0}^{\infty}m(t, τ) dτ = 1 and mean time to maturity \int_{0}^{\infty}τ m(t, τ) dτ = 1 (matching NEVA's current assumption). Moreover it solves the steady state equation D_{t}m = m + D_{τ}m = 0.
 
-The m term in that equation represents a continuous replenishing of the bond portfolio so as to keep it constant. Without such a term, it will in general be false the assumption implicitly made in NEVA that the barrier of failure for each bank is independent of time. By including it, we find a plausible model that benefits from simplifications afforded by that property. For one, we can also eliminate time dependence from the valuation equation
+The m term in that last equation represents a continuous replenishing of the bond portfolio so as to keep it constant. Without such a term, the assumption implicitly made in NEVA that a bank's barrier of failure is independent of time will in general be false. By including it, we find a plausible model that benefits from certain advantages afforded by that property. For example time disappears entirely from the valuation equation
 
 D_{t}v = ½ σ^{2} D_{y}v - ½ σ^{2} D_{yy}v + v - 1 = 0.
 
-The v term plays the same role in this steady state equation as the m term did in the previous one, that is, one of a continual replenishing of the bond portfolio. We also see a constant "loss" term to represent maturing debt, whose value will be realised as cash. If our portfolio were replenished with debt bought at face value then we should require exactly that amount of cash to do so. In practice risky debt should come at a discount, so there is profit to be made in lending to a risky counterparty as long as it does not in fact default. But to take account of such profits and profit motives is beyond the current scope of the model.
+Just like the m term in the previous one, the v term in this steady state equation represents a continuous replenishing of the bond portfolio. The constant loss term (- 1) represents maturing debt, the value of which will be realised as cash. If our portfolio were replenished with debt bought at face value then we should require exactly that amount of cash to do so. In practice risky debt ought to come at a discount, so there is profit to be made in lending to a risky counterparty so long as it does not in fact default. But to take account of such profits and profit motives is beyond the scope of the model as it stands.
 
-The steady state valuation equation in one dimension happens to have an exact solution
+The steady state valuation equation in one dimension happens to have an exact solution,
 v = 1 - \exp{-½(-1 + √(1+8/\sigma^{2}))y}. Unfortunately we will be able to make only limited use of that if we are to address another dubious assumption implicit in NEVA, again relating to a bank's barrier of failure. It is that such a barrier is independent not only of time but also of any asset value other than the one corresponding to the bank's own portfolio.
 I propose to abandon this assumption entirely, and instead to base our treatment on a valuation PDE constructed in multiple spatial dimensions, each corresponding to the portfolio of a different bank. (If you were wondering where asset value correlations had got to, we shall see them here.) But solving it is likely to be a much more demanding task computationally.
 
@@ -44,6 +44,14 @@ Consider now the valuation of the whole bond portfolio (continuously replenished
 
 *** Lattice Construction
 
-[[https://github.com/agjftucker/neva/blob/master/wikipics/lattice.png]]
-Dependencies among solutions with different sets of banks presumed to survive
+Figure: Dependencies among solutions with different sets of banks presumed to survive.
 
+[[https://github.com/agjftucker/neva/blob/master/wikipics/lattice.png]]
+
+The figure illustrates the problem for three banks labelled 1, 2 and 3. At the initial time, all three banks survive; their debts may be valued by solving the PDE for each. The result of this we call *v* ({1,2,3}). It is a vector of three components, each a function of asset values representing the valuation of one bank's debt over and above its recovery value. The argument {1,2,3} is the set of surviving banks.
+
+This corresponds to the topmost entry in the figure. (In my notes I draw some distinction between *u* and *v* in this context, but where they are both defined they agree, and for the purposes of this informal description it is probably best to consider them one and the same.)
+
+So far so straightforward. But in the previous paragraph I glossed over something we will need before we can look for any solutions to the PDE---its boundary conditions. The region in which all three banks survive (call it V({1,2,3}) ) will be bounded on three sides, one where bank 1 fails, one where bank 2 fails and one where bank 3 fails. At the boundary where bank 1 fails, v_{1} must be zero while v_{2} and v_{3} are given by *u* ({2,3}), the solution as calculated for the case in which only banks 2 and 3 survive. Similarly at the boundary where bank 2 fails, v_{2} is zero while while v_{1} and v_{3} are given by *u* ({1,3}). Where bank 3 fails, v_{3} is zero while v_{1} and v_{2} are given by *u* ({1,2}). In this way we construct the lattice of dependencies as drawn.
+
+In practice we start at the bottom of the picture and work up. This piece of logic is written into the fixedpoint_equity method of BankingSystemCorrelatedGBM in lattice.py. Further program-specific details may be found [[https://github.com/agjftucker/neva/wiki/Pseudospectral-Solution][here]].
