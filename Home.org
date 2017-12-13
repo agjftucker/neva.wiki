@@ -1,6 +1,6 @@
-I met Paolo Barucca at a CoSyDy workshop at QMUL in July of last year, having heard his talk on an earlier version of the NEVA scheme. We discussed the potential multiplicity of solutions, a problem I was convinced should go away given the correct adaptation to his approach. The only concrete suggestion I made at that time was that one should allow for default at times preceding final maturity T, and I am pleased to see that that idea made it into the subsequent iteration. But I believe there is a little more work required to make the scheme properly coherent.
+I met Paolo Barucca at a CoSyDy workshop at QMUL in July of last year, where he gave a talk on an earlier version of the NEVA scheme. We discussed the potential multiplicity of solutions, a problem I was convinced should go away given the correct adaptation to his approach. The only concrete suggestion I made at that time was that one should allow for default at times preceding final maturity T, and I am pleased to see that that idea made it into the subsequent version. But I believe there is a little more work required to make the scheme properly coherent.
 
-I have written some prototype Python code, mainly to be sure that I understand myself my proposal. At the time of writing (12 Dec 17) I can claim no more for it than that it runs. The file lattice.py contains the bulk of my contribution. I chose the pseudospectral method of solving PDEs for its parsimony (the computation is potentially a heavy one) but I am beginning to think another method (e.g. multigrid, possibly with something like PCA to reduce dimensionality) might be better suited.
+I have written some prototype Python code, mainly to be sure that I understand my own proposal. At the time of writing (12 Dec 17) I can claim no more for it than that it runs. The file [[https://github.com/agjftucker/neva/blob/master/neva/lattice.py][lattice.py]] contains the bulk of my contribution. I chose the pseudospectral method of solving PDEs for its parsimony (the computation is potentially a heavy one) but I am beginning to think another method (e.g. multigrid, possibly with something like PCA to reduce dimensionality) might be better suited.
 
 *** Dispensing with time
 
@@ -30,7 +30,7 @@ Now du = D_{t}u dt + \sum_{i} D_{ai}u da_{i} + ½ \sum_{ij} D_{aiaj}u da_{i}da_{
 Make h_{i} = -D_{ai}u so that
 d\Pi = du + \sum_{i} h_{i} da_{i} = (D_{t}u + ½ \sum_{ij} S_{ij}a_{i}a_{j} D_{aiaj}u) dt.
 
-Uncertainty has been hedged away in this last expression. Let us make the standard assumption that significant arbitrage is impossible, while neglecting interest rates and coupon payments; hence we come to the multi-dimensional Black-Scholes-Merton PDE
+Uncertainty has been hedged away in this last expression. Let us make the standard assumption that significant arbitrage is impossible, while neglecting interest rates and coupon payments. We come to the multi-dimensional Black-Scholes-Merton PDE
 
 D_{t}u = -½ \sum_{ij} S_{ij}a_{i}a_{j} D_{aiaj}u.
 
@@ -54,4 +54,4 @@ This corresponds to the topmost entry in the figure. (In my notes I draw some di
 
 So far so straightforward. But in the previous paragraph I glossed over something we will need before we can look for any solutions to the PDE---its boundary conditions. The region in which all three banks survive (call it V({1,2,3}) ) will be bounded on three sides, one where bank 1 fails, one where bank 2 fails and one where bank 3 fails. At the boundary where bank 1 fails, v_{1} must be zero while v_{2} and v_{3} are given by *u* ({2,3}), the solution as calculated for the case in which only banks 2 and 3 survive. Similarly at the boundary where bank 2 fails, v_{2} is zero while while v_{1} and v_{3} are given by *u* ({1,3}). Where bank 3 fails, v_{3} is zero while v_{1} and v_{2} are given by *u* ({1,2}). In this way we construct the lattice of dependencies as drawn.
 
-In practice we start at the bottom of the picture and work up. This piece of logic is written into the fixedpoint_equity method of BankingSystemCorrelatedGBM in lattice.py. Further program-specific details may be found [[https://github.com/agjftucker/neva/wiki/Pseudospectral-Solution][here]].
+In practice we start at the bottom of the picture and work up. This piece of logic is written into the fixedpoint_equity method of BankingSystemCorrelatedGBM in [[https://github.com/agjftucker/neva/blob/master/neva/lattice.py][lattice.py]]. Further program-specific details may be found [[https://github.com/agjftucker/neva/wiki/Pseudospectral-Solution][here]].
